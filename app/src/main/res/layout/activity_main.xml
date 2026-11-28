@@ -2,6 +2,7 @@
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
+    android:background="#F3EDE6"
     android:gravity="center"
     android:orientation="vertical"
     android:padding="24dp">
@@ -10,29 +11,53 @@
         android:id="@+id/tvSetupStatus"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:layout_marginBottom="20dp"
+        android:layout_marginBottom="18dp"
         android:gravity="center"
-        android:text="Setup Steps Follow Karein"
-        android:textSize="16sp" />
+        android:text="Hindi to English Voice Keyboard"
+        android:textColor="#1F1D1B"
+        android:textSize="18sp"
+        android:textStyle="bold" />
 
     <Button
         android:id="@+id/btnPermission"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:text="1. Mic Permission &amp; Model Download" />
+        android:backgroundTint="#DE5B33"
+        android:text="1. Mic Permission &amp; Offline Model" />
 
     <Button
         android:id="@+id/btnEnableKeyboard"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginTop="12dp"
+        android:layout_marginTop="10dp"
+        android:backgroundTint="#313244"
         android:text="2. Settings me Keyboard ON Karein" />
 
     <Button
         android:id="@+id/btnSelectKeyboard"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginTop="12dp"
+        android:layout_marginTop="10dp"
+        android:backgroundTint="#313244"
         android:text="3. Keyboard Select Karein" />
+
+    <EditText
+        android:id="@+id/etApiKey"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="24dp"
+        android:background="#FFFFFF"
+        android:hint="Optional: Gemini API Key (AI Tones ke liye)"
+        android:inputType="textPassword"
+        android:padding="12dp"
+        android:textSize="14sp" />
+
+    <Button
+        android:id="@+id/btnSaveKey"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="8dp"
+        android:backgroundTint="#7A7067"
+        android:text="Save AI Key" />
 
 </LinearLayout>
