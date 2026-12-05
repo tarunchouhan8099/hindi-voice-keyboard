@@ -18,6 +18,7 @@ import android.speech.RecognizerIntent
 import android.speech.SpeechRecognizer
 import android.view.Gravity
 import android.view.KeyEvent
+import android.view.MotionEvent
 import android.view.View
 import android.view.inputmethod.InputMethodManager
 import android.widget.FrameLayout
@@ -55,6 +56,7 @@ class VoiceTranslateKeyboardService : InputMethodService() {
     private var selectedTone = "Professional"
     private val tones = listOf("Neutral", "Professional", "Friendly", "Casual")
     private val mainHandler = Handler(Looper.getMainLooper())
+    private var deleteRunnable: Runnable? = null
 
     override fun onCreate() {
         super.onCreate()
@@ -262,7 +264,17 @@ class VoiceTranslateKeyboardService : InputMethodService() {
             layoutParams = LinearLayout.LayoutParams(0, dp(45), weight).apply {
                 setMargins(dp(2), dp(3), dp(2), dp(3))
             }
-            setOnClickListener { handleKeyPress(code) }
+            if (code == "DEL") {
+                setOnTouchListener { _, event ->
+                    when (event.action) {
+                        MotionEvent.ACTION_DOWN -> startDeleteRepeat()
+                        MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> stopDeleteRepeat()
+                    }
+                    true
+                }
+            } else {
+                setOnClickListener { handleKeyPress(code) }
+            }
             if (hint != null) {
                 setOnLongClickListener {
                     currentInputConnection?.commitText(hint, 1)
@@ -305,6 +317,37 @@ class VoiceTranslateKeyboardService : InputMethodService() {
         return frame
     }
 
+    private fun deleteOneCharacter() {
+        val connection = currentInputConnection ?: return
+        val selected = connection.getSelectedText(0)
+        if (!selected.isNullOrEmpty()) {
+            connection.commitText("", 1)
+        } else {
+            connection.deleteSurroundingTextInCodePoints(1, 0)
+        }
+    }
+
+    private fun startDeleteRepeat() {
+        stopDeleteRepeat()
+        deleteOneCharacter()
+
+        var interval = 75L
+        val repeat = object : Runnable {
+            override fun run() {
+                deleteOneCharacter()
+                interval = (interval - 5L).coerceAtLeast(30L)
+                mainHandler.postDelayed(this, interval)
+            }
+        }
+        deleteRunnable = repeat
+        mainHandler.postDelayed(repeat, 350L)
+    }
+
+    private fun stopDeleteRepeat() {
+        deleteRunnable?.let { mainHandler.removeCallbacks(it) }
+        deleteRunnable = null
+    }
+
     private fun handleKeyPress(code: String) {
         when (code) {
             "SHIFT", "SHIFT_ON" -> { isShift = !isShift; renderKeys() }
@@ -316,11 +359,7 @@ class VoiceTranslateKeyboardService : InputMethodService() {
                 val imm = getSystemService(INPUT_METHOD_SERVICE) as InputMethodManager
                 imm.showInputMethodPicker()
             }
-            "DEL" -> {
-                val selected = currentInputConnection?.getSelectedText(0)
-                if (selected.isNullOrEmpty()) currentInputConnection?.deleteSurroundingText(1, 0)
-                else currentInputConnection?.commitText("", 1)
-            }
+            "DEL" -> deleteOneCharacter()
             "SPACE" -> currentInputConnection?.commitText(" ", 1)
             "SEND" -> sendDownUpKeyEvents(KeyEvent.KEYCODE_ENTER)
             else -> {
